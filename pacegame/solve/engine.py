@@ -21,7 +21,7 @@ import sympy as sp
 
 from .feasible import FAIL, OK, WARN, FeasibilityReport, Finding, check_point, _bound_tolerance
 from ._domains import retained_interval, require_distinguishable, exact_numeric
-from ..core.numeric import finite_real
+from ..core.numeric import finite_real, retained_exceeds
 
 __all__ = ["Solution", "solve", "solve_symbolic",
            "INTERIOR", "LOWER", "UPPER", "FIXED", "UNBOUNDED", "SEARCH_LIMIT"]
@@ -46,6 +46,14 @@ _EVAL_MIN_SAMPLE = 10
 _RETRY_AFTER = 32
 
 
+@dataclass(frozen=True)
+class FollowerResponse:
+    """One sampled/refined best response at the selected leader choice."""
+    entry: float
+    follower_payoff: float
+    leader_payoff: float | None
+
+
 @dataclass
 class Solution:
     strategy: object
@@ -58,6 +66,12 @@ class Solution:
     #: Final symbolic values with this solution's parameters and candidate bound.
     #: Float payoffs remain the compatibility/display values, not comparison inputs.
     retained_payoffs: dict = field(default_factory=dict)
+
+    follower_policy: str = "first"
+    follower_atol: float = 1e-12
+    follower_responses: tuple[FollowerResponse, ...] = ()
+    grid_intervals: int = 81
+    tie_encountered: bool = False
 
     def payoff_value(self, player):
         """Finite-real retained payoff; legacy manually built solutions fall back."""
@@ -240,26 +254,131 @@ def _golden(fn, a, b, iters=70):
     return (a + b) / 2
 
 
-def _max_1d(fn, lo, hi, grid=81):
-    """Maximise on [lo, hi] by grid scan plus refinement, corners included."""
+def _anchored_peak(fn, left, x, right, best):
+    """Keep the sampled peak in the bracket if a golden search loses it."""
+    for _ in range(52):
+        a, b = left + (x-left)/2, x + (right-x)/2
+        if a == left or b == right or a == x or b == x:
+            break
+        fa, fb = _safe(fn, a), _safe(fn, b)
+        if fa is not None and fa > best and (fb is None or fa >= fb):
+            right, x, best = x, a, fa
+        elif fb is not None and fb > best:
+            left, x, best = x, b, fb
+        else:
+            left, right = a, b
+    return x, best
+
+
+def _peaks(fn, lo, hi, grid):
+    """One winner per visible peak, plus sampled flat maxima.
+
+    Include edge peaks, keep invalid samples as separators and never pass
+    through them when constructing brackets. No claim of complete coverage.
+    """
     if hi == lo:
-        return lo, _safe(fn, lo)
-    best_x, best_v = lo, _safe(fn, lo)
-    for i in range(grid + 1):
-        x = lo + (hi - lo) * i / grid
-        v = _safe(fn, x)
-        if v is None:
+        v = _safe(fn, lo)
+        return [] if v is None else [(lo, v)]
+    xs = [lo] + [lo + (hi-lo)*i/grid for i in range(1, grid)] + [hi]
+    ys = [_safe(fn, x) for x in xs]
+    peaks = {}
+    i = 0
+    while i <= grid:
+        val = ys[i]
+        j = i
+        while j < grid and ys[j+1] == val:
+            j += 1
+        left = i-1 if i > 0 and ys[i-1] is not None else i
+        right = j+1 if j < grid and ys[j+1] is not None else j
+        if val is not None and val >= ys[left] and val >= ys[right]:
+            # A constant sampled run may be a plateau or straddle a maximum.
+            x = xs[i]
+            v = val
+            if right > left and (j-i < 2 or left < i or right > j):
+                trial = _golden(fn, xs[left], xs[right])
+                y = _safe(fn, trial)
+                if y is not None and y > val:
+                    x, v = trial, y
+                elif i == j and left < i < right and (y is None or y < val):
+                    x, v = _anchored_peak(fn, xs[left], x, xs[right], val)
+            peaks[x] = v
+            if j > i and v == val:
+                peaks.update((xs[k], val) for k in range(i+1, j+1))
+        i = j+1
+    return sorted(peaks.items())
+
+
+def _max_1d(fn, lo, hi, grid=81):
+    """Scan and refine all visible one-dimensional maxima."""
+    return max(_peaks(fn, lo, hi, grid), key=lambda item: item[1],
+               default=(lo, None))
+
+
+def _responses(peaks, follower, leader, policy, atol, spacing, retained):
+    """Compare distinct detected optima, with absolute follower utility tolerance.
+
+    For a sampled plateau also seek interior extrema of the leader payoff.
+    Recheck the follower at every added point. Ties are numerical, not a
+    certificate that all solutions or whole flat intervals were found.
+    """
+    top = max(v for _, v in peaks)
+    import math
+    guard = 4 * math.ulp(top)
+    possible = [(x,v) for x,v in peaks if top-v <= atol+guard]
+    if len(possible) == 1:
+        return possible[0][0], possible, {}, False
+    # Re-evaluate close alternatives before policy selection. Large common
+    # payoff offsets can mask differences when converted to binary64.
+    import functools
+    exact = functools.lru_cache(None)(retained)
+    def best_of(points, is_leader=False, worst=False):
+        win = points[0][0]
+        for x,_ in points[1:]:
+            a,b = exact(x, is_leader),exact(win, is_leader)
+            better = retained_exceeds(b, a) if worst else retained_exceeds(a, b)
+            if better:
+                win = x
+        return win
+    win = best_of(possible)
+    optimum = exact(win, False)
+    def tied(x):
+        return not retained_exceeds(optimum, exact(x, False), atol)
+    pool = {x:v for x,v in possible if tied(x)}
+    if len(pool) == 1:
+        return win, list(pool.items()), {}, False
+    # Search secondary extrema on a contiguous flat run, not across gaps
+    # between separated maxima. Recheck any additional candidate below.
+    leader = functools.lru_cache(None)(leader)
+    runs = []
+    for x, v in sorted(pool.items()):
+        if runs:
+            a, w = runs[-1][-1]
+            if (v == w and x-a <= spacing*1.000001 and
+                    _safe(follower, (x+a)/2) == v):
+                runs[-1].append((x, v))
+                continue
+        runs.append([(x, v)])
+    for run in runs:
+        if len(run) < 2:
             continue
-        if best_v is None or v > best_v:
-            best_x, best_v = x, v
-    step = (hi - lo) / grid if grid else 0.0
-    a, b = max(lo, best_x - step), min(hi, best_x + step)
-    if b > a:
-        x = _golden(fn, a, b)
-        v = _safe(fn, x)
-        if v is not None and (best_v is None or v > best_v):
-            best_x, best_v = x, v
-    return best_x, best_v
+        a, v = run[0]
+        b = run[-1][0]
+        for sign in (1, -1):
+            def secondary(x):
+                return sign * leader(x)
+            for x, _ in _peaks(secondary, a, b, max(2, len(run)-1)):
+                if x in pool or min(abs(x-a),abs(x-b)) < spacing*1e-7:
+                    continue
+                fv = _safe(follower, x)
+                if fv is not None and fv == v and tied(x):
+                    pool[x] = fv
+    items = sorted(pool.items())
+    scores = {x:_safe(leader, x) for x,_ in items}
+    missing = any(v is None for v in scores.values())
+    selected = items[0][0]
+    if policy in ('optimistic', 'pessimistic') and not missing:
+        selected = best_of(items, True, policy == 'pessimistic')
+    return selected, items, scores, missing
 
 
 def _grid_points(lo, hi, n):
@@ -279,7 +398,7 @@ def _grid_points(lo, hi, n):
     return [lo + (hi - lo) * i / (n - 1) for i in range(n)]
 
 
-def _max_nd(objective, variables, boxes, n=21, passes=3):
+def _max_nd(objective, variables, boxes, n=21, passes=3, *, grid=81):
     """Maximise over several variables: coarse product grid, then refinement.
 
     Coordinate ascent alone is not enough here.  When a signal only pays off if
@@ -293,13 +412,13 @@ def _max_nd(objective, variables, boxes, n=21, passes=3):
         if not active:
             return fixed, objective(fixed)
         chosen, value = _max_nd(lambda vals: objective({**fixed, **vals}),
-                                active, boxes, n, passes)
+                                active, boxes, n, passes, grid=grid)
         return {**fixed, **chosen}, value
     cand = {v: _grid_points(*boxes[v], n) for v in variables}
     best, best_v = {v: cand[v][0] for v in variables}, None
     if len(variables) == 1:
         v = variables[0]
-        x, val = _max_1d(lambda t: objective({v: t}), *boxes[v])
+        x, val = _max_1d(lambda t: objective({v: t}), *boxes[v], grid=grid)
         return {v: x}, val
     import itertools
     for combo in itertools.product(*(cand[v] for v in variables)):
@@ -312,7 +431,7 @@ def _max_nd(objective, variables, boxes, n=21, passes=3):
     for _ in range(passes):
         for v in variables:
             lo, hi = boxes[v]
-            x, val = _max_1d(lambda t: objective({**best, v: t}), lo, hi)
+            x, val = _max_1d(lambda t: objective({**best, v: t}), lo, hi, grid=grid)
             if val is not None and (best_v is None or val >= best_v):
                 best, best_v = {**best, v: x}, val
     return best, best_v
@@ -366,9 +485,23 @@ def solve_symbolic(game, strategy):
 
 
 def solve(game, strategy, params: dict, method: str = "numeric",
-          signal_cap: float = _SIGNAL_CAP) -> Solution:
-    """Numerical candidate for one admitted strategy and parameter point."""
+          signal_cap: float = _SIGNAL_CAP, *, grid: int = 81,
+          follower_policy: str = "first", follower_atol: float = 1e-12) -> Solution:
+    """Numerical candidate. grid counts intervals on each scalar scan.
+
+    In RF and DF, first selects the smallest detected tied entry. Optimistic
+    and pessimistic compare focal payoffs during backward induction. Report
+    uses first provisionally and blocks ranking on detected ambiguity.
+    follower_atol is an absolute tolerance on the follower payoff.
+    """
     import math
+    if isinstance(grid, bool) or not isinstance(grid, int) or grid < 2:
+        raise ValueError("grid must be an integer >= 2")
+    if follower_policy not in ("first","optimistic","pessimistic","report"):
+        raise ValueError("unknown follower policy")
+    if (isinstance(follower_atol, bool) or not isinstance(follower_atol, (float, int))
+            or not _finite(follower_atol) or follower_atol < 0):
+        raise ValueError("follower_atol must be finite and nonnegative")
     if method not in ("numeric", "auto", "symbolic"):
         raise ValueError("method must be numeric, auto or symbolic")
     if not math.isfinite(signal_cap) or signal_cap <= 0:
@@ -409,8 +542,13 @@ def solve(game, strategy, params: dict, method: str = "numeric",
         return lo_n, hi_n
 
 
-    def resolve(stage: int, assigned: dict) -> dict:
+    last_responses = ()
+    encountered = False
+    incomplete = False
+
+    def resolve(stage: int, assigned: dict):
         """Optimal values for this stage and every stage below it."""
+        nonlocal last_responses, encountered, incomplete
         if stage >= len(order):
             return {}, set()
         player, variables = order[stage]
@@ -447,7 +585,38 @@ def solve(game, strategy, params: dict, method: str = "numeric",
                 if spent:
                     limited.add(var)
             boxes[var] = (lo, hi)
-        chosen, _ = _max_nd(objective, variables, boxes)
+        if (stage == len(order)-1 and player == game.rival
+                and list(variables) == [game.entry]):
+            v = game.entry
+            lo, hi = boxes[v]
+            def follower(x):
+                return objective({v:x})
+            def leader(x):
+                vals = {**assigned,v:x}
+                return fns[game.focal](*(vals[t] for t in decision_vars))
+            def retained(x, is_leader):
+                owner = game.focal if is_leader else player
+                return exact_numeric(payoffs[owner], {**params, **assigned, v:x})
+            peaks = _peaks(follower, lo, hi, grid)
+            last_responses = ()
+            if peaks:
+                try:
+                    x, items, scores, missing = _responses(
+                        peaks, follower, leader, follower_policy, follower_atol,
+                        (hi-lo)/grid, retained)
+                except (ArithmeticError, TypeError, ValueError, NotImplementedError):
+                    x = max(peaks, key=lambda z:z[1])[0]
+                    items, scores, missing = peaks, {}, True
+                encountered |= len(items) > 1
+                incomplete |= missing
+                last_responses = tuple(FollowerResponse(t, val, scores.get(t))
+                                       for t,val in items)
+                chosen = {v:x}
+            else:
+                chosen = {v:lo}
+                incomplete = True
+        else:
+            chosen, _ = _max_nd(objective, variables, boxes, grid=grid)
         deeper, deeper_limited = resolve(stage + 1, {**assigned, **chosen})
         # Only the selected continuation contributes its state, not every
         # off-path trial inspected during the leader search.
@@ -464,7 +633,7 @@ def solve(game, strategy, params: dict, method: str = "numeric",
                     values[v] > bound_of(v)[0] + _bound_tolerance(*bound_of(v)) and
                     (bound_of(v)[1] is None or values[v] < bound_of(v)[1] -
                      _bound_tolerance(*bound_of(v)))]
-        if interior:
+        if interior and len(last_responses) <= 1:
             fixed = dict(params)
             fixed.update({v: x for v, x in values.items() if v not in interior})
             expression = exact_numeric(payoffs[player], fixed)
@@ -665,6 +834,22 @@ def solve(game, strategy, params: dict, method: str = "numeric",
             "payoff it bounds and this check cannot fail; read it as "
             "uninformative here"))
 
+    if last_responses:
+        if len(last_responses) == 1:
+            last_responses = (FollowerResponse(float(point[game.entry]),
+                              realised[game.rival], realised[game.focal]),)
+        if encountered or incomplete:
+            rep.findings.append(Finding("follower selection", WARN,
+                f"policy={follower_policy}, atol={follower_atol}, "
+                f"detected responses at selected point={len(last_responses)}; "
+                "sampled alternatives only",
+                required=incomplete or follower_policy == "report"))
+    if incomplete:
+        rep.findings.append(Finding("follower coverage", WARN,
+             "some follower alternatives or payoffs unavailable", required=True))
     return Solution(strategy=strategy, point=point, payoffs=realised, kind=kind,
+                    follower_policy=follower_policy, follower_atol=follower_atol,
+                    follower_responses=last_responses, grid_intervals=grid,
+                    tie_encountered=encountered,
                     method=method, feasibility=rep, stationary=stationary,
                     retained_payoffs=retained_payoffs)

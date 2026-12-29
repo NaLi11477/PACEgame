@@ -1,1 +1,4 @@
-No authors, public repository or archive DOI were supplied. Complete CITATION.cff with verified author consent and publication identifiers before public release. Do not publish the placeholder metadata from v0.1.8.
+Version 0.3.0 citation guidance
+See PACEgame_USER_MANUAL.md section 10.4 for the citation policy.
+Use the V0.3.0 tag, commit and the corresponding version-specific archival identifier when available.
+The earlier DOI 10.5281/zenodo.23295744 is for V0.2.11 only.

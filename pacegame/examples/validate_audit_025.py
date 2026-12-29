@@ -15,7 +15,7 @@ from pacegame.examples._audit_025_fixtures import (
     A,U,V,W,POINT,fixture,silent,FixedTenth,JointFixture,solve_fixture,packed,report,rejected)
 
 def main(outdir='validation',requirements_path=None):
-    assert pg.__version__=='0.2.11'
+    assert pg.__version__=='0.3.0'
     groups={}
     collapsed=check_point(U-A,{U:A},{U:(A,A+1)},{},gross=U-A,kinds={U:'fixed'})
     assert not collapsed.complete and any(f.check=='bounds precision' and f.required for f in collapsed.findings)

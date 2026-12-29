@@ -69,7 +69,7 @@ def silence(base, cls=pg.Game, **overrides):
 def main(out):
     data = {'environment': {'pacegame': pg.__version__, 'import_path': pg.__file__,
             'python': sys.version, 'sympy': sp.__version__, 'platform': platform.platform()}, 'groups': {}}
-    assert pg.__version__ == '0.2.11'
+    assert pg.__version__ == '0.3.0'
 
     # Public dataclass(slots=True) mutation must invalidate cached expressions.
     base = pg.models.preannounce_entry()

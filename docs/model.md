@@ -1,6 +1,12 @@
 # Model specification and limits
 
-This release evaluates the supplied v0.1.8 specification. The external companion study was not provided, so exact attribution to a published article is unverified.
+Version 0.3.0 implements conditional timing scenarios with fixed roles and explicit response selection. The historical notes below identify the versions in which particular numerical checks were introduced.
+
+## Scalar search and ties
+
+The default mesh has 81 intervals. Adjacent equal samples form groups and missing evaluations separate brackets. Local maxima are refined within valid brackets and a fallback protects a sampled peak when a golden-section step loses it. No finite mesh rules out an unsampled optimum. Joint decisions start at one product-grid candidate and use coordinate refinement.
+
+In RF and DF the default selects the earliest detected rival maximiser within absolute tolerance 1e-12. The optimistic and pessimistic rules select by the focal payoff among retained alternatives. Report mode withholds ranking on detected ambiguity. In RF the rule is applied at every trial commitment. See the [manual](../PACEgame_USER_MANUAL.md) for the return fields and [comparison experiments](../review/README.md) for sensitivity tests.
 
 ## Decisions
 

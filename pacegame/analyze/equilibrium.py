@@ -124,13 +124,13 @@ def _strategies(game, strategies):
     return selected
 
 
-def rank_strategies(game, point: dict, strategies=None) -> Outcome:
-    """Solve and rank a nonempty, unique iterable of admitted strategies."""
+def rank_strategies(game, point: dict, strategies=None, **solve_options) -> Outcome:
+    """Solve and rank a nonempty, unique iterable. Options are forwarded to solve()."""
     strategies = _strategies(game, strategies)
     subs = _subs(game, point)
     out = Outcome(point=dict(point))
     for st in strategies:
-        sol = solve(game, st, subs)
+        sol = solve(game, st, subs, **solve_options)
         out.solutions[st.name] = sol
         out.payoffs[st.name] = float(sol.payoffs[game.focal])
         out.rival_payoffs[st.name] = float(sol.payoffs[game.rival])
@@ -140,9 +140,9 @@ def rank_strategies(game, point: dict, strategies=None) -> Outcome:
     return out
 
 
-def equilibrium(game, point: dict, strategies=None) -> Outcome:
+def equilibrium(game, point: dict, strategies=None, **solve_options) -> Outcome:
     """Compatibility alias for rank_strategies; does not compute a Nash game."""
-    return rank_strategies(game, point, strategies)
+    return rank_strategies(game, point, strategies, **solve_options)
 
 
 def _parameter(game, name):
@@ -158,20 +158,20 @@ def _interval(lo, hi, scan, iters):
         raise ValueError("finite lo < hi and positive integer scan/iters required")
 
 
-def sweep(game, name: str, values, fixed: dict, strategies=None) -> list:
+def sweep(game, name: str, values, fixed: dict, strategies=None, **solve_options) -> list:
     """Candidate rankings as a parameter moves; consume the strategy pool once.
 
     Empty values return []; the strategy pool is still validated before search.
     """
     _parameter(game, name)
     strategies = _strategies(game, strategies)
-    return [equilibrium(game, dict(fixed, **{name: v}), strategies)
+    return [equilibrium(game, dict(fixed, **{name: v}), strategies, **solve_options)
             for v in values]
 
 
 def threshold(game, name: str, lo: float, hi: float, fixed: dict,
               winner: str, loser: str, scan: int = 12, iters: int = 50,
-              tol: float = 1e-12):
+              tol: float = 1e-12, **solve_options):
     """Find the parameter value where two strategies swap rank.
 
     A coarse scan brackets a strict sign change first, then bisection refines it.
@@ -188,7 +188,7 @@ def threshold(game, name: str, lo: float, hi: float, fixed: dict,
     def gap(v):
         o = equilibrium(game, dict(fixed, **{name: v}),
                         [s for s in getattr(game, "strategies", STANDARD_STRATEGIES)
-                         if s.name in (winner, loser)])
+                         if s.name in (winner, loser)], **solve_options)
         if winner not in o.rankable or loser not in o.rankable:
             raise ValueError("threshold requires valid resolved candidates")
         return retained_difference(o.payoff_value(winner), o.payoff_value(loser))

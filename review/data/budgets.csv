@@ -1,0 +1,29 @@
+case,strategy,cap,e,d,net,rival,rankable,kind,signal_kind,violations
+baseline,RL,1,0.0,1.0,0.004138157894736843,0.002236842105263158,False,lower corner,search limit,"delta: the open-domain probe exhausted signal_cap=1; this is unresolved, not proof of an infinite payoff or no maximum"
+baseline,RL,2,0.0,2.0,0.004652027027027028,0.001722972972972973,False,lower corner,search limit,"delta: the open-domain probe exhausted signal_cap=2; this is unresolved, not proof of an infinite payoff or no maximum"
+baseline,RL,4,0.0,4.0,0.005194444444444445,0.0011805555555555556,False,lower corner,search limit,"delta: the open-domain probe exhausted signal_cap=4; this is unresolved, not proof of an infinite payoff or no maximum"
+baseline,RL,16,0.0,16.0,0.0059663461538461545,0.0004086538461538462,False,lower corner,search limit,"delta: the open-domain probe exhausted signal_cap=16; this is unresolved, not proof of an infinite payoff or no maximum"
+baseline,RL,256,0.0,256.0,0.006345969945355192,2.9030054644808747e-05,False,lower corner,search limit,"delta: the open-domain probe exhausted signal_cap=256; this is unresolved, not proof of an infinite payoff or no maximum"
+baseline,RL,4096,0.0,4096.0,0.006373169996555288,1.8300034447123666e-06,False,lower corner,search limit,"delta: the open-domain probe exhausted signal_cap=4096; this is unresolved, not proof of an infinite payoff or no maximum"
+baseline,RL,1000000.0,0.0,1000000.0,0.006374992500017648,7.499982352982699e-09,False,lower corner,search limit,"delta: the open-domain probe exhausted signal_cap=1e+06; this is unresolved, not proof of an infinite payoff or no maximum"
+baseline,RF,1,0.0,1.0,0.004138157894736842,0.002236842105263158,False,lower corner,search limit,"delta: the open-domain probe exhausted signal_cap=1; this is unresolved, not proof of an infinite payoff or no maximum"
+baseline,RF,2,0.0,2.0,0.004652027027027028,0.001722972972972973,False,lower corner,search limit,"delta: the open-domain probe exhausted signal_cap=2; this is unresolved, not proof of an infinite payoff or no maximum"
+baseline,RF,4,0.0,4.0,0.005194444444444444,0.0011805555555555556,False,lower corner,search limit,"delta: the open-domain probe exhausted signal_cap=4; this is unresolved, not proof of an infinite payoff or no maximum"
+baseline,RF,16,0.0,16.0,0.0059663461538461545,0.0004086538461538462,False,lower corner,search limit,"delta: the open-domain probe exhausted signal_cap=16; this is unresolved, not proof of an infinite payoff or no maximum"
+baseline,RF,256,0.0,256.0,0.0063459699453551925,2.9030054644808747e-05,False,lower corner,search limit,"delta: the open-domain probe exhausted signal_cap=256; this is unresolved, not proof of an infinite payoff or no maximum"
+baseline,RF,4096,0.0,4096.0,0.0063731699965552885,1.8300034447123666e-06,False,lower corner,search limit,"delta: the open-domain probe exhausted signal_cap=4096; this is unresolved, not proof of an infinite payoff or no maximum"
+baseline,RF,1000000.0,0.0,1000000.0,0.006374992500017648,7.499982352982699e-09,False,lower corner,search limit,"delta: the open-domain probe exhausted signal_cap=1e+06; this is unresolved, not proof of an infinite payoff or no maximum"
+stock-cost variant,RL,1,0.3,1.0,0.027500000000000007,0.0063750000000000005,False,upper corner,search limit,"delta: the open-domain probe exhausted signal_cap=1; this is unresolved, not proof of an infinite payoff or no maximum"
+stock-cost variant,RL,2,0.3,1.0499999910297486,0.027562499999999997,0.0063750000000000005,False,upper corner,search limit,"delta: the open-domain probe exhausted signal_cap=2; this is unresolved, not proof of an infinite payoff or no maximum"
+stock-cost variant,RL,4,0.3,1.0499999999999998,0.027562500000000007,0.0063750000000000005,True,upper corner,interior,
+stock-cost variant,RL,16,0.3,1.0499999999999998,0.027562500000000007,0.0063750000000000005,True,upper corner,interior,
+stock-cost variant,RL,256,0.3,1.0499999999999998,0.027562500000000007,0.0063750000000000005,True,upper corner,interior,
+stock-cost variant,RL,4096,0.3,1.0499999999999998,0.027562500000000007,0.0063750000000000005,True,upper corner,interior,
+stock-cost variant,RL,1000000.0,0.3,1.0499999999999998,0.027562500000000007,0.0063750000000000005,True,upper corner,interior,
+stock-cost variant,RF,1,0.0,0.0,0.0031875000000000002,0.0031875000000000002,False,lower corner,search limit,"delta: the open-domain probe exhausted signal_cap=1; this is unresolved, not proof of an infinite payoff or no maximum"
+stock-cost variant,RF,2,0.0,0.0,0.0031875000000000002,0.0031875000000000002,True,lower corner,lower corner,
+stock-cost variant,RF,4,0.0,0.0,0.0031875000000000002,0.0031875000000000002,True,lower corner,lower corner,
+stock-cost variant,RF,16,0.0,0.0,0.0031875000000000002,0.0031875000000000002,True,lower corner,lower corner,
+stock-cost variant,RF,256,0.0,0.0,0.0031875000000000002,0.0031875000000000002,True,lower corner,lower corner,
+stock-cost variant,RF,4096,0.0,0.0,0.0031875000000000002,0.0031875000000000002,True,lower corner,lower corner,
+stock-cost variant,RF,1000000.0,0.0,0.0,0.0031875000000000002,0.0031875000000000002,True,lower corner,lower corner,

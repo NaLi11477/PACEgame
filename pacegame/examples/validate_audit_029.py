@@ -8,7 +8,7 @@ from pacegame.analyze import rank_strategies,verify
 from pacegame.examples._audit_029_fixtures import POINT,NEGATIVE,injection,counts,report
 
 def main(outdir='validation'):
-    assert pg.__version__=='0.2.11'
+    assert pg.__version__=='0.3.0'
     u=sp.Symbol('audit29_u',real=True)
     def magnitude(A,delta):
         A=sp.Integer(A);target=A+delta

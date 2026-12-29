@@ -1182,7 +1182,7 @@ class TestV016Regressions(unittest.TestCase):
 class TestPackage(unittest.TestCase):
     def test_version_is_exposed(self):
         self.assertRegex(pg.__version__, r"^\d+\.\d+\.\d+$")
-        self.assertEqual(pg.__version__, "0.2.11")
+        self.assertEqual(pg.__version__, "0.3.0")
 
     def test_every_registered_model_has_a_default_point(self):
         self.assertEqual(set(pg.models.REGISTRY), set(pg.models.DEFAULT_POINTS))

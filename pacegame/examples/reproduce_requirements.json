@@ -1,10 +1,11 @@
 {
-  "version": "0.2.5",
+  "version": "0.3.0",
   "pins": {
     "sympy": "1.14.0",
     "mpmath": "1.3.0",
     "matplotlib": "3.10.8",
-    "numpy": "2.3.5"
+    "numpy": "2.3.5",
+    "scipy": "1.17.0"
   },
-  "scope": "Core solver tests and all acceptance exporters require only SymPy and mpmath. Matplotlib and NumPy are optional figure dependencies. Pins record this release environment, not a cross-platform bitwise guarantee."
+  "scope": "SymPy and mpmath for core use. The comparative experiments additionally require NumPy, SciPy and Matplotlib. See review/README.md."
 }

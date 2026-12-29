@@ -10,7 +10,7 @@ from pacegame.examples._audit_027_fixtures import (
 
 
 def main(outdir='validation'):
-    assert pg.__version__ == '0.2.11'
+    assert pg.__version__ == '0.3.0'
     variants=[]
     for A in SCALES:
         for name in NAMES:

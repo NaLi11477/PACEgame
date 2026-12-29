@@ -1,0 +1,97 @@
+axis,case,claim,passed,failed,skipped,errors
+3,baseline,C1,0,0,9,0
+3,baseline,C2,0,9,0,0
+3,baseline,C3,0,0,9,0
+3,baseline,C4,0,0,9,0
+3,baseline,C5,0,0,9,0
+3,baseline,C6,0,9,0,0
+3,stock-cost variant,C1,9,0,0,0
+3,stock-cost variant,C2,0,9,0,0
+3,stock-cost variant,C3,9,0,0,0
+3,stock-cost variant,C4,0,9,0,0
+3,stock-cost variant,C5,9,0,0,0
+3,stock-cost variant,C6,9,0,0,0
+3,bounded-signal variant,C1,9,0,0,0
+3,bounded-signal variant,C2,0,9,0,0
+3,bounded-signal variant,C3,9,0,0,0
+3,bounded-signal variant,C4,0,9,0,0
+3,bounded-signal variant,C5,0,9,0,0
+3,bounded-signal variant,C6,9,0,0,0
+3,readiness-lag variant,C1,9,0,0,0
+3,readiness-lag variant,C2,9,0,0,0
+3,readiness-lag variant,C3,9,0,0,0
+3,readiness-lag variant,C4,0,9,0,0
+3,readiness-lag variant,C5,9,0,0,0
+3,readiness-lag variant,C6,9,0,0,0
+5,baseline,C1,0,0,25,0
+5,baseline,C2,0,25,0,0
+5,baseline,C3,0,0,25,0
+5,baseline,C4,0,0,25,0
+5,baseline,C5,0,0,25,0
+5,baseline,C6,0,25,0,0
+5,stock-cost variant,C1,25,0,0,0
+5,stock-cost variant,C2,0,25,0,0
+5,stock-cost variant,C3,25,0,0,0
+5,stock-cost variant,C4,0,25,0,0
+5,stock-cost variant,C5,25,0,0,0
+5,stock-cost variant,C6,25,0,0,0
+5,bounded-signal variant,C1,25,0,0,0
+5,bounded-signal variant,C2,0,25,0,0
+5,bounded-signal variant,C3,25,0,0,0
+5,bounded-signal variant,C4,0,25,0,0
+5,bounded-signal variant,C5,0,25,0,0
+5,bounded-signal variant,C6,25,0,0,0
+5,readiness-lag variant,C1,25,0,0,0
+5,readiness-lag variant,C2,25,0,0,0
+5,readiness-lag variant,C3,25,0,0,0
+5,readiness-lag variant,C4,0,25,0,0
+5,readiness-lag variant,C5,25,0,0,0
+5,readiness-lag variant,C6,25,0,0,0
+9,baseline,C1,0,0,81,0
+9,baseline,C2,0,81,0,0
+9,baseline,C3,0,0,81,0
+9,baseline,C4,0,0,81,0
+9,baseline,C5,0,0,81,0
+9,baseline,C6,0,81,0,0
+9,stock-cost variant,C1,81,0,0,0
+9,stock-cost variant,C2,0,81,0,0
+9,stock-cost variant,C3,81,0,0,0
+9,stock-cost variant,C4,0,81,0,0
+9,stock-cost variant,C5,81,0,0,0
+9,stock-cost variant,C6,81,0,0,0
+9,bounded-signal variant,C1,81,0,0,0
+9,bounded-signal variant,C2,0,81,0,0
+9,bounded-signal variant,C3,81,0,0,0
+9,bounded-signal variant,C4,0,81,0,0
+9,bounded-signal variant,C5,0,81,0,0
+9,bounded-signal variant,C6,81,0,0,0
+9,readiness-lag variant,C1,81,0,0,0
+9,readiness-lag variant,C2,81,0,0,0
+9,readiness-lag variant,C3,81,0,0,0
+9,readiness-lag variant,C4,0,81,0,0
+9,readiness-lag variant,C5,81,0,0,0
+9,readiness-lag variant,C6,81,0,0,0
+17,baseline,C1,0,0,289,0
+17,baseline,C2,0,289,0,0
+17,baseline,C3,0,0,289,0
+17,baseline,C4,0,0,289,0
+17,baseline,C5,0,0,289,0
+17,baseline,C6,0,289,0,0
+17,stock-cost variant,C1,289,0,0,0
+17,stock-cost variant,C2,0,289,0,0
+17,stock-cost variant,C3,289,0,0,0
+17,stock-cost variant,C4,0,289,0,0
+17,stock-cost variant,C5,289,0,0,0
+17,stock-cost variant,C6,289,0,0,0
+17,bounded-signal variant,C1,289,0,0,0
+17,bounded-signal variant,C2,0,289,0,0
+17,bounded-signal variant,C3,289,0,0,0
+17,bounded-signal variant,C4,0,289,0,0
+17,bounded-signal variant,C5,0,289,0,0
+17,bounded-signal variant,C6,289,0,0,0
+17,readiness-lag variant,C1,289,0,0,0
+17,readiness-lag variant,C2,289,0,0,0
+17,readiness-lag variant,C3,289,0,0,0
+17,readiness-lag variant,C4,0,289,0,0
+17,readiness-lag variant,C5,289,0,0,0
+17,readiness-lag variant,C6,289,0,0,0

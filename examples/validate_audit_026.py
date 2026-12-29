@@ -9,7 +9,7 @@ from pacegame.examples._audit_026_fixtures import (
     A,U,V,POINT,NetFixture,FixedNeighbor,fixture,solve_fixture,offset_model,report,packed,rejected)
 
 def main(outdir='validation'):
-    assert pg.__version__=='0.2.11'
+    assert pg.__version__=='0.3.0'
     g=offset_model();bounds={U:g.domain}
     lower=check_point(g.objective,{U:A},bounds,{},gross=1)
     upper=check_point(0,{U:A+32770},bounds,{},gross=1)

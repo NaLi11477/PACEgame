@@ -100,7 +100,7 @@ class Sign(Claim):
             return None, f"{name} is not a swept parameter"
         from .statics import derivative
         slope = derivative(game, self.strategy, name, point,
-                           quantity=target, step=self.step).slope
+                           quantity=target, step=self.step, **getattr(cache, "solve_options", {})).slope
         import math
         if not math.isfinite(slope):
             raise ValueError("non-finite derivative: no sign verdict")
@@ -332,7 +332,8 @@ class Report:
 class _Cache:
     """Solutions are reused across claims at the same parameter point."""
 
-    def __init__(self):
+    def __init__(self, **solve_options):
+        self.solve_options = solve_options
         self._sol = {}
 
     def subs(self, game, point):
@@ -345,7 +346,7 @@ class _Cache:
             strat = next((s for s in pool if s.name == strategy_name), None)
             if strat is None:
                 raise ValueError(f"unknown strategy {strategy_name!r}")
-            self._sol[key] = solve(game, strat, self.subs(game, point))
+            self._sol[key] = solve(game, strat, self.subs(game, point), **self.solve_options)
         return self._sol[key]
 
     def payoff(self, game, strategy_name, point):
@@ -379,7 +380,7 @@ def grid(over: dict, n: int = 3) -> list:
 
 
 def check(game, claims, over: dict, n: int = 3, fixed: dict | None = None,
-          max_counterexamples: int = 3) -> Report:
+          max_counterexamples: int = 3, **solve_options) -> Report:
     """Test every claim at every point of the grid."""
     claims = tuple(claims)
     if not claims:
@@ -395,7 +396,7 @@ def check(game, claims, over: dict, n: int = 3, fixed: dict | None = None,
     points = grid(over, n)
     if fixed:
         points = [dict(fixed, **p) for p in points]
-    cache = _Cache()
+    cache = _Cache(**solve_options)
     results = [Result(claim=c.label) for c in claims]
     for point in points:
         for claim, res in zip(claims, results):

@@ -60,6 +60,11 @@ def cmd_models(a):
     return 0
 
 
+def _options(a):
+    return dict(grid=a.grid, follower_policy=a.follower_policy,
+                follower_atol=a.follower_atol)
+
+
 def cmd_solve(a):
     game, point = _build(a)
     print(f"pacegame {__version__}  model {a.model}")
@@ -67,10 +72,15 @@ def cmd_solve(a):
     subs = _subs(game, point)
     valid = True
     for st in game.strategies:
-        sol = solve(game, st, subs)
+        sol = solve(game, st, subs, **_options(a))
         valid = valid and sol.rankable
         marks = "  ".join(f"{k}: {v}" for k, v in sol.kind.items())
         print(f"  {st.name:4s} pi_x = {sol.payoffs[game.focal]:12.7f}   {marks}")
+        if sol.tie_encountered:
+            print(f"        policy={sol.follower_policy}, atol={sol.follower_atol}, "
+                  f"final alternatives={len(sol.follower_responses)}")
+            for alt in sol.follower_responses:
+                print(f"        {alt}")
         if not sol.feasibility.ok or not sol.feasibility.complete:
             for v in sol.feasibility.findings:
                 if v.status != "violation" and not (v.required and v.status == "warning"):
@@ -81,7 +91,7 @@ def cmd_solve(a):
 
 def cmd_equilibrium(a):
     game, point = _build(a)
-    out = equilibrium(game, point)
+    out = equilibrium(game, point, **_options(a))
     print(f"pacegame {__version__}  model {a.model}")
     _print_point(point)
     print(f"  {out}")
@@ -107,7 +117,7 @@ def cmd_sweep(a):
     if a.steps < 1:
         raise ValueError(f"--steps must be at least 1 (got {a.steps})")
     values = [a.start + (a.stop - a.start) * i / a.steps for i in range(a.steps + 1)]
-    outs = sweep(game, a.wrt, values, point)
+    outs = sweep(game, a.wrt, values, point, **_options(a))
     names = [s.name for s in game.strategies]
     print(f"pacegame {__version__}  model {a.model}")
     _print_point(point)
@@ -151,7 +161,7 @@ def cmd_verify(a):
     print(f"pacegame {__version__}  model {a.model}")
     _print_point(point)
     rep = verify.check(game, claims, over={wrt: (lo, hi)}, n=a.points,
-                       fixed={k: v for k, v in point.items() if k != wrt})
+                       fixed={k: v for k, v in point.items() if k != wrt}, **_options(a))
     print(rep)
     return 2 if any(r.errors for r in rep.results) else (0 if rep.ok and rep.complete else 1)
 
@@ -191,6 +201,12 @@ def main(argv=None) -> int:
 
     def common(q):
         q.add_argument("model", choices=sorted(models.REGISTRY))
+        q.add_argument("--grid", type=int, default=81,
+                       help="interval count for each scalar search (>=2)")
+        q.add_argument("--follower-policy", default="first",
+                       choices=("first", "optimistic", "pessimistic", "report"))
+        q.add_argument("--follower-atol", type=float, default=1e-12,
+                       help="absolute tolerance on follower utility")
         q.add_argument("--repair", action="store_true",
                        help="switch on keep_stock, signal_accrues and signal_cost")
         q.add_argument("--set", action="append", metavar="NAME=VALUE",

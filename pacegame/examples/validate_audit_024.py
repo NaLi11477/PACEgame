@@ -35,7 +35,7 @@ def cases(suite):
         else:yield test.id()
 
 def main(outdir='validation',metadata_path=None,workflow_path=None):
-    assert pg.__version__=='0.2.11'
+    assert pg.__version__=='0.3.0'
     groups={};x,y=sp.symbols('x y');wrong={}
     for kind in ['upper','upper corner','fixed']:
         r=check_point(x,{x:sp.Rational(1,2)},{x:(0,1)},{},gross=x,kinds={x:kind})
@@ -99,7 +99,7 @@ def main(outdir='validation',metadata_path=None,workflow_path=None):
     assert meta['code'][0][2]==meta['software'][0][2]==pg.__version__
     groups['R5-05']={'expected_fields':17,'checked_fields':17,'matched_fields':17,
         'comparison_basis':'supplied depth report Appendix C; current official template certification pending',
-        'support_field':meta['software'][-1][1],'contact_pending':True,'accepted':True}
+        'support_field':meta['software'][-1][1],'contact_pending':not all('@' in row[-1][2] for row in (meta['code'],meta['software'])),'accepted':True}
     record={'environment':{'pacegame':pg.__version__,'import_path':pg.__file__,'python':sys.version,
                           'sympy':sp.__version__,'platform':platform.platform()},
             'groups':groups,'all_accepted':all(g['accepted'] for g in groups.values())}

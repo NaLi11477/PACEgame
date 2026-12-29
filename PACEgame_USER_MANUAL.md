@@ -1,10 +1,8 @@
 # PACEgame User Manual
 
-**Version 0.2.11** · A Python toolkit for inspecting continuous-time entry and signalling models
+**PACEgame 0.3.0** · Continuous-time entry and signalling models
 
-**Manual updated:** 11 October 2026
-
----
+The source and 0.3.0 wheel implement the search options in Sections 4.4, 5.2 and 7. See the [installation instructions](README.md), [experiment guide](review/README.md) and [validation record](review/VALIDATION.md).
 
 ## Table of Contents
 
@@ -62,7 +60,7 @@ The software distinguishes a completed numerical comparison from missing evidenc
 | Figures                     | Optional Matplotlib ≥3.5, using the Agg backend                    |
 | Interfaces                  | `pacegame` console command, `python -m pacegame.cli`, Python API   |
 | Packaging                   | `pyproject.toml`, Hatchling, pure-Python wheel                     |
-| Tests                       | `unittest`; 493 test methods in the supplied release               |
+| Tests                       | `unittest`; 493 package tests and 11 additional search tests               |
 | Continuous integration      | GitHub Actions; Ubuntu, macOS and Windows × Python 3.10–3.13       |
 | License                     | MIT                                                                |
 
@@ -81,7 +79,7 @@ The CLI exposes a selected set of operations. Use Python for custom claims, sign
 
 | Item              | Requirement                                                                                |
 | ----------------- | ------------------------------------------------------------------------------------------ |
-| Python            | 3.10 or later; hosted CI verified 3.10–3.13                                                |
+| Python            | 3.10 or later; CI targets 3.10–3.13                                                |
 | Operating system  | Linux, macOS or Windows                                                                    |
 | Core dependencies | SymPy ≥1.12; mpmath installed through SymPy                                                |
 | Optional figures  | Matplotlib ≥3.5 and its dependencies                                                       |
@@ -97,7 +95,7 @@ The supplied historical Linux audit records use CPython 3.12.14, SymPy 1.14.0 an
 
 ### 3.1 Prepare an Environment
 
-Open a terminal in the extracted `PACEgame-main` directory, where `pyproject.toml`, `dist/` and `vendor/` are located.
+Open a terminal in the extracted repository directory, where `pyproject.toml`, `dist/` and `vendor/` are located.
 
 Create an environment:
 
@@ -124,7 +122,7 @@ If PowerShell blocks activation, use `.\.venv\Scripts\python.exe` in place of `p
 From the extracted software root:
 
 ```bash
-python -m pip install --no-index --find-links vendor dist/pacegame-0.2.11-py3-none-any.whl
+python -m pip install --no-index --find-links vendor dist/pacegame-0.3.0-py3-none-any.whl
 ```
 
 The supplied `vendor/` directory contains SymPy 1.14.0 and mpmath 1.3.0 wheels. It does not contain the complete plotting stack. This wheel-based installation does not need a source build or online build dependencies.
@@ -134,14 +132,14 @@ The supplied `vendor/` directory contains SymPy 1.14.0 and mpmath 1.3.0 wheels. 
 For the public tagged release:
 
 ```bash
-git clone --branch V0.2.11 --depth 1 https://github.com/NaLi11477/PACEgame.git
+git clone --branch V0.3.0 --depth 1 https://github.com/NaLi11477/PACEgame.git
 cd PACEgame
 python -m pip install .
 ```
 
 For an already extracted archive, run `python -m pip install .` from its root. Build tools and runtime dependencies may be downloaded.
 
-**PyPI:** publication is not relied on in this manual. Use the supplied wheel or source installation; do not assume `pip install pacegame==0.2.11` is available merely because it appears in release notes.
+**PyPI:** publication is not relied on in this manual. Use the supplied wheel or source installation; do not assume `pip install pacegame==0.3.0` is available merely because it appears in release notes.
 
 ### 3.4 Optional Plotting Installation
 
@@ -154,7 +152,7 @@ python -m pip install ".[figures]"
 Alternatively, install the plotting extra from the local wheel:
 
 ```bash
-python -m pip install "dist/pacegame-0.2.11-py3-none-any.whl[figures]"
+python -m pip install "dist/pacegame-0.3.0-py3-none-any.whl[figures]"
 ```
 
 ### 3.5 Verify the Installation
@@ -166,7 +164,7 @@ python -m pacegame.cli models
 python -m pacegame.cli solve preannounce_entry --repair
 ```
 
-Expected version: `0.2.11`. The last command should report approximately:
+Expected version: `0.3.0`. The last command should report approximately:
 
 ```text
 RF   pi_x = 0.0031875   delta: lower corner   varsigma: lower corner
@@ -234,6 +232,20 @@ These are conditional role scenarios. Ranking them does not solve a simultaneous
 
 ### 4.4 Candidate Search and Diagnostics
 
+The revised scalar routine brackets sampled local maxima, checks the endpoints and retains representatives of flat runs. Unknown samples separate brackets. Golden-section refinement can be followed by contraction around a sampled peak. For a joint decision, each coordinate uses the scalar routine after the initial product grid. A finite scan can overlook narrow or disconnected alternatives.
+
+For RF and DF, the rival controls entry. The selector compares the rival payoff at detected peaks, using an absolute tolerance in payoff units. RF recomputes this selection at each trial signal. RL and DL assign entry to the focal firm.
+
+| follower_policy | Behaviour on a detected tie |
+| --- | --- |
+| first | Choose the earliest retained date. This is the default. |
+| optimistic | Maximise focal payoff among retained dates. |
+| pessimistic | Minimise focal payoff among retained dates. |
+| report | Use the earliest date provisionally and exclude the candidate from ranking if a tie was encountered. |
+
+Inspect `solution.follower_responses` for entry, rival payoff and focal payoff at the selected commitment. The entries are representative points, including any verified secondary extrema on sampled plateaus. The flag `solution.tie_encountered` includes off-path trials. An unavailable comparison prevents ranking. Finite resolution and rounding preclude a guarantee that all mathematical maximisers have been found.
+
+
 The numerical solver follows the declared move order backward. It uses grids and local refinement, includes model corners and returns a numerical candidate. It can miss narrow peaks or separated maxima.
 
 Required diagnostics inspect domain membership, finite-real payoffs, final-point payoff agreement and supported necessary optimality conditions. Joint curvature checks cover supported interior groups and at most two critical feasible boundary directions. Earlier-stage reduced objectives and fixed coordinates have different diagnostic scope.
@@ -255,7 +267,7 @@ Required diagnostics inspect domain membership, finite-real payoffs, final-point
 
 ## 5. API Reference
 
-The signatures below cover common public operations in version 0.2.11. Imports are explicit so scripts do not depend on undocumented top-level re-exports.
+The signatures below cover common public operations in version 0.3.0. Imports are explicit so scripts do not depend on undocumented top-level re-exports.
 
 ### 5.1 Models
 
@@ -285,7 +297,8 @@ game.bounds(strategy)             # decision -> interval
 game.decision_order(strategy)      # declared stages
 game.invalidate()                  # invalidate memoized model expressions
 
-solve(game, strategy, params, method="numeric", signal_cap=1_000_000.0)
+solve(game, strategy, params, method="numeric", signal_cap=1_000_000.0,
+      grid=81, follower_policy="first", follower_atol=1e-12)
 solve_symbolic(game, strategy)
 ```
 
@@ -521,6 +534,13 @@ Consult `docs/model.md` and the audit notes before relying on diagnostics for a 
 
 ## 7. Command-Line Interface
 
+In version 0.3.0, `solve`, `equilibrium`, `sweep` and `verify` accept `--grid` (integer interval count, at least 2), `--follower-policy` and `--follower-atol` (finite, nonnegative). The default 81 intervals give 82 grid points. The scalar count does not change the initial joint grid.
+
+```sh
+python -m pacegame.cli solve preannounce_entry --repair --grid 160 --follower-policy report --follower-atol 1e-12
+```
+
+
 Use `pacegame` or the interpreter-explicit form `python -m pacegame.cli`.
 
 ### 7.1 Commands
@@ -578,19 +598,11 @@ Read the output and exit code together. The baseline or a deliberately false cla
 
 ## 8. Validation and Accuracy
 
-### 8.1 Evidence Included in the Release
+### 8.1 Evidence for 0.3.0
 
-| Evidence | Recorded scope |
-|---|---|
-| Historical source audit | 493 tests passed |
-| Historical full installed-wheel audit | 493 tests passed |
-| Historical offline core audit | 492 passed; one optional plotting test skipped |
-| Validation exporters | Twelve exporters; 41 numbered audit acceptance groups |
-| Independent quadrature | 18 model–strategy combinations, both players; recorded maximum net-payoff difference approximately 2.6×10⁻¹⁷ |
-| Analytic sequential control | `d=0.5`, `e=0.25`, leader payoff `0.125`; recorded numerical decisions within 10⁻⁶ |
-| Hosted CI | All 12 jobs in run 38129504530 passed on 11 October 2026 |
+The [validation record](review/VALIDATION.md) distinguishes functional tests, payoff checks and numerical comparisons. The 493 package tests include version and compatibility checks. The 11 additional methods in `review/test_search_revision.py` cover the new search and follower policies. The regression suite and numerical evidence have different scopes.
 
-The hosted run covers Ubuntu, macOS and Windows with Python 3.10–3.13. Its workflow builds and installs the wheel, tests outside the checkout, runs validation exporters and generates figures. Historical Linux audit records and current hosted CI are separate evidence sources.
+The older records under `evidence/` refer to earlier builds. For hosted platform coverage, inspect the Actions run corresponding to the exact commit used.
 
 ### 8.2 Run the Tests and Validation
 
@@ -626,9 +638,9 @@ Together with `validate_release`, these are the twelve exporters. Output include
 
 ### 8.4 Release Consistency Notes
 
-Inspection of the supplied `PACEgame-main.zip` found that the Python source files represented in the wheel match the corresponding source files. The illustrative stock-cost CLI solve also reproduced the reported payoffs.
+In the historical V0.2.11 archives, CHANGELOG.md differed from its listed digest and the standalone manual was absent. Version 0.3.0 includes this manual and a new manifest in the repository archive. From a clean extraction run `sha256sum -c SHA256SUMS.txt`. The manifest covers repository files except itself. Generated files and the Git database are excluded.
 
-The archive's `SHA256SUMS.txt` lists 311 entries, but its recorded hashes do not match the supplied `CHANGELOG.md`, `README.md` and `pyproject.toml`. The wheel's embedded README retains older publication-status text, while the source README reports GitHub publication and a DOI. These documentation/manifest discrepancies should be resolved when preparing a new distribution. They do not establish a numerical error, but the manifest must not be represented as fully current.
+Select the wheel named `pacegame-0.3.0-py3-none-any.whl`. The V0.2.11 wheel is retained solely to reproduce the original comparison.
 
 The supplied software metadata names Na Li only. Section 10 lists both manuscript authors using the supplied author information; it does not claim that Jinghan Su is already recorded in the wheel or archival metadata.
 
@@ -644,7 +656,7 @@ Install the supplied wheel and dependencies using the offline command in Section
 
 ### 9.3 Offline Installation Cannot Find a Wheel
 
-Run the command from the extracted software root. Verify that both `dist/pacegame-0.2.11-py3-none-any.whl` and `vendor/` are present. An extracted source distribution can differ from the complete review archive; it need not contain the offline wheelhouse.
+Run the command from the extracted software root. Verify that both `dist/pacegame-0.3.0-py3-none-any.whl` and `vendor/` are present. An extracted source distribution can differ from the complete review archive; it need not contain the offline wheelhouse.
 
 
 ### 9.4 A Strategy Reaches `search limit`
@@ -690,8 +702,8 @@ Record Python and dependency versions, vary finite-difference steps and inspect 
 - **Support email for questions:** 11477@zzrvtc.edu.cn
 - **Issue tracker:** https://github.com/NaLi11477/PACEgame/issues
 - **Repository:** https://github.com/NaLi11477/PACEgame
-- **Versioned release:** https://github.com/NaLi11477/PACEgame/releases/tag/V0.2.11
-- **Documentation:** https://github.com/NaLi11477/PACEgame#readme
+- **Versioned release:** https://github.com/NaLi11477/PACEgame/releases/tag/V0.3.0
+- **Documentation:** https://github.com/NaLi11477/PACEgame/blob/V0.3.0/README.md
 
 For a useful bug report, include the software/Python/dependency versions, operating system, exact model switches and parameter values, a minimal command or script, the full traceback or diagnostic output, and expected versus observed behavior.
 
@@ -699,12 +711,12 @@ For a useful bug report, include the software/Python/dependency versions, operat
 
 | Field | Value |
 |---|---|
-| Software version | 0.2.11 |
-| GitHub release tag | `V0.2.11` |
-| GitHub release publication | 11 October 2026 |
+| Software version | 0.3.0 |
+| GitHub release tag | `V0.3.0` |
+| Version record | Git tag and corresponding commit |
 | Development status in package metadata | Beta |
 | License | MIT |
-| Manual basis | Supplied `PACEgame-main.zip`, source interfaces and verified GitHub release/CI records |
+| Manual basis | Versioned source, CLI and validation records |
 
 ### 10.3 Authors and Affiliations
 
@@ -717,13 +729,7 @@ The following are the supplied manuscript author details, in author order:
 
 ### 10.4 Citation and Archive
 
-The repository reports the archival DOI **10.5281/zenodo.23295744**:
-
-- DOI: https://doi.org/10.5281/zenodo.23295744
-- Record: https://zenodo.org/records/23295744
-- Repository-reported archive title: *NaLi11477/PACEgame: pacegame v0.2.11*
-
-When citing the software, use the creator list and citation export from the archival record and include version 0.2.11. The archive contents and creator metadata were not independently retrieved during this manual preparation; manuscript authorship should not be assumed to equal the archive's creator list. No SoftwareX publication DOI is asserted here.
+Cite the release used, its commit and the corresponding archival record. The identifier [10.5281/zenodo.23295744](https://doi.org/10.5281/zenodo.23295744) belongs exclusively to the older baseline. For this version use the [V0.3.0 source](https://github.com/NaLi11477/PACEgame/tree/V0.3.0) once tagged. Obtain the version DOI from the corresponding deposited record.
 
 ### 10.5 Testing Reference
 
@@ -731,7 +737,7 @@ When citing the software, use the creator list and citation export from the arch
 python -m pacegame.tests
 ```
 
-Verified hosted CI record: https://github.com/NaLi11477/PACEgame/actions/runs/38129504530
+[CI workflow and run history](https://github.com/NaLi11477/PACEgame/actions/workflows/tests.yml)
 
 ## 11. Appendix
 
@@ -806,7 +812,7 @@ For built-in models, the horizon is one. General custom models require `0 ≤ en
 | `examples/` | Source-tree example scripts |
 | `docs/` | Model description and historical audit notes |
 | `evidence/` | Recorded validation, tests and reproduction evidence |
-| `dist/` | Version 0.2.11 wheel and source distribution |
+| `dist/` | 0.3.0 distributions and historical baseline files |
 | `vendor/` | Offline core dependency wheels |
 | `.github/workflows/tests.yml` | Hosted CI matrix |
 | `pyproject.toml` | Packaging, version and dependency metadata |
@@ -815,4 +821,4 @@ For built-in models, the horizon is one. General custom models require `0 ≤ en
 
 ---
 
-*PACEgame 0.2.11 · MIT License · User manual updated 11 October 2026*
+*PACEgame 0.3.0 · MIT License · 29 December 2026*

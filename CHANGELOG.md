@@ -1,3 +1,12 @@
+# PACEgame 0.3.0
+
+- Refine all visible scalar peaks, retain boundaries and use an anchored fallback when a sampled peak is lost during refinement.
+- Add grid, follower_policy and follower_atol to the solver, comparisons, diagnostics and supported CLI commands.
+- Report sampled follower alternatives and detect ties during backward induction. The report policy can withhold ranking.
+- Add regression cases, numerical comparisons, a two-parameter adoption experiment, source documentation and a complete working-tree checksum manifest.
+- Map the article and supplementary tables to the experiment outputs. Include Listing 1, the revised validation record and baseline finite differences.
+- Supply the 0.3.0 wheel and source distribution alongside the historical 0.2.11 artifacts. Include the manual and comparison scripts in the source distribution.
+
 # PACEgame 0.2.11 2026-10-08
 
 - R12-01: admit every declared payoff_for objective at the retained candidate before fixed, skipped-stage or derivative branches. Known non-real/non-finite values are required violations; unknown admission is required unavailable. Different finite owner objectives and negative net payoffs remain legal.

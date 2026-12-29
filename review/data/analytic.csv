@@ -1,0 +1,4 @@
+target,reference,e,d,net,rival,rankable,kind,signal_kind,violations
+-0.2,0,0.0,,0.96,0.0,True,lower corner,,
+0.4,0.4,0.4,,1.0,0.0,True,interior,,
+1.2,1,1.0,,0.96,0.0,True,upper corner,,

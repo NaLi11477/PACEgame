@@ -105,7 +105,7 @@ def _read(game, outcome, strategy, quantity: str):
 
 
 def derivative(game, strategy, wrt: str, point: dict,
-               quantity: str = "payoff", step: float = 1e-4) -> Response:
+               quantity: str = "payoff", step: float = 1e-4, **solve_options) -> Response:
     """Response of a payoff, a payoff gap or a decision, at the constrained optimum.
 
     ``strategy`` is a name, or a pair ``(winner, loser)`` for the gap between
@@ -146,8 +146,8 @@ def derivative(game, strategy, wrt: str, point: dict,
         raise ValueError("no feasible finite finite-difference stencil")
     pool = [s for s in game.strategies if s.name in
             (strategy if isinstance(strategy, (tuple, list)) else [strategy])]
-    a = _read(game, equilibrium(game, lo, pool), strategy, quantity)
-    b = _read(game, equilibrium(game, hi, pool), strategy, quantity)
+    a = _read(game, equilibrium(game, lo, pool, **solve_options), strategy, quantity)
+    b = _read(game, equilibrium(game, hi, pool, **solve_options), strategy, quantity)
     label = strategy if isinstance(strategy, str) else f"({strategy[0]}-{strategy[1]})"
     if quantity in (f"pi_{game.focal}", f"pi_{game.rival}"):
         label = f"{quantity}[{label}]"
@@ -165,7 +165,7 @@ def derivative(game, strategy, wrt: str, point: dict,
 
 
 def sign_map(game, strategy, wrt: str, over: dict, fixed: dict,
-             n: int = 5, quantity: str = "payoff") -> SignMap:
+             n: int = 5, quantity: str = "payoff", **solve_options) -> SignMap:
     """Sign of the response across a grid of the remaining parameters."""
     from .verify import grid
     label = strategy if isinstance(strategy, str) else f"({strategy[0]}-{strategy[1]})"
@@ -178,14 +178,14 @@ def sign_map(game, strategy, wrt: str, over: dict, fixed: dict,
         full = dict(fixed, **pt)
         if wrt not in full:
             raise KeyError(f"{wrt} must be fixed or swept to differentiate in it")
-        out.responses.append(derivative(game, strategy, wrt, full, quantity))
+        out.responses.append(derivative(game, strategy, wrt, full, quantity, **solve_options))
     return out
 
 
 def critical_value(game, strategy, wrt: str, along: str,
                    lo: float, hi: float, fixed: dict,
                    scan: int = 12, iters: int = 40, tol: float = 1e-12,
-                   quantity: str = "payoff"):
+                   quantity: str = "payoff", **solve_options):
     """Value of ``along`` at which the sign of d pi / d ``wrt`` reverses.
 
     Returns None when the sign never changes over ``[lo, hi]``.  This means no strict crossing was detected at this scan resolution. It
@@ -198,6 +198,6 @@ def critical_value(game, strategy, wrt: str, along: str,
     _interval(lo, hi, scan, iters)
     def slope(v):
         return derivative(game, strategy, wrt, dict(fixed, **{along: v}),
-                          quantity).slope
+                          quantity, **solve_options).slope
 
     return scan_crossing(slope, lo, hi, scan, iters, tol)

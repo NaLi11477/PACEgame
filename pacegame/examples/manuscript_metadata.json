@@ -3,17 +3,17 @@
     [
       "C1",
       "Current code version",
-      "0.2.11"
+      "0.3.0"
     ],
     [
       "C2",
       "Permanent link to code/repository used for this code version",
-      "Pending verified public release; the review delivery is PACEgame_v0_2_11_software.zip."
+      "https://github.com/NaLi11477/PACEgame/tree/V0.3.0"
     ],
     [
       "C3",
       "Permanent link to Reproducible Capsule",
-      "Pending permanent archival identifier; local version-bound evidence is supplied."
+      "N/A"
     ],
     [
       "C4",
@@ -23,44 +23,44 @@
     [
       "C5",
       "Code versioning system used",
-      "Public Git history not supplied; archive and wheel are bound by SHA-256 checksums."
+      "Git, V0.3.0"
     ],
     [
       "C6",
       "Software code languages, tools and services used",
-      "Python >=3.10 syntax; SymPy >=1.12. Recorded Linux/CPython 3.12.14; SymPy 1.14.0, mpmath 1.3.0; optional Matplotlib 3.10.8 and NumPy 2.3.5."
+      "Python >=3.10, SymPy >=1.12. Optional plotting support."
     ],
     [
       "C7",
       "Compilation requirements, operating environments and dependencies",
-      "Pure Python; no compilation. Audited Linux. Core offline wheels: SymPy 1.14.0, mpmath 1.3.0. Other platform/version combinations are CI targets."
+      "Pure Python. See requirements-core.txt and review/README.md for the comparison environment."
     ],
     [
       "C8",
       "If available, link to developer documentation/manual",
-      "README.md; docs/model.md; docs/audit_0211.md; retained historical audit notes; shipped tests and examples."
+      "https://github.com/NaLi11477/PACEgame/blob/V0.3.0/docs/model.md"
     ],
     [
       "C9",
       "Support email for questions",
-      "Verified maintainer contact to be supplied by confirmed authors."
+      "11477@zzrvtc.edu.cn"
     ]
   ],
   "software": [
     [
       "S1",
       "Current software version",
-      "0.2.11"
+      "0.3.0"
     ],
     [
       "S2",
       "Permanent link to executables of this version",
-      "Local review wheel: dist/pacegame-0.2.11-py3-none-any.whl; permanent public distribution link pending."
+      "https://github.com/NaLi11477/PACEgame/blob/V0.3.0/dist/pacegame-0.3.0-py3-none-any.whl"
     ],
     [
       "S3",
       "Permanent link to Reproducible Capsule",
-      "Permanent archive pending; see the included validation and benchmark records."
+      "N/A"
     ],
     [
       "S4",
@@ -70,22 +70,22 @@
     [
       "S5",
       "Computing platforms / Operating Systems",
-      "Linux audited; macOS and Windows configured as CI targets, not completed audit runs."
+      "Linux. See GitHub Actions for the status of additional platform checks."
     ],
     [
       "S6",
       "Installation requirements and dependencies",
-      "Python >=3.10. Offline core: python -m pip install --no-index --find-links vendor dist/pacegame-0.2.11-py3-none-any.whl. Plotting dependencies are optional and separately installed."
+      "Python >=3.10 and SymPy >=1.12. Offline wheels for the core are in vendor/ in the repository archive."
     ],
     [
       "S7",
       "If available, link to user manual",
-      "README.md and docs/model.md, included in the source archive."
+      "https://github.com/NaLi11477/PACEgame/blob/V0.3.0/PACEgame_USER_MANUAL.md"
     ],
     [
       "S8",
       "Support email for questions",
-      "Verified maintainer contact to be supplied by confirmed authors."
+      "11477@zzrvtc.edu.cn"
     ]
   ]
 }

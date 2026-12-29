@@ -39,7 +39,7 @@ def brief(o):
     return {'point':o.point,'payoffs':o.payoffs,'best':o.best,'complete':o.complete}
 
 def main(outdir='validation'):
-    assert pg.__version__=='0.2.11'
+    assert pg.__version__=='0.3.0'
     out=Path(outdir);out.mkdir(parents=True,exist_ok=True)
     groups={};states=[]
     for label,initial,mutated,lookup in [

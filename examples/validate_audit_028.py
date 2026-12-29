@@ -8,7 +8,7 @@ from pacegame.analyze import rank_strategies,verify
 from pacegame.examples._audit_028_fixtures import POINT,SCALES,NAMES,fixture,expressions,report,packed
 
 def main(outdir='validation'):
-    assert pg.__version__=='0.2.11'
+    assert pg.__version__=='0.3.0'
     variants=[]
     for A in SCALES:
         for name in NAMES:
