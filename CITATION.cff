@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "PACEgame"
+type: software
+authors:
+  - family-names: Li
+    given-names: Na
+    email: 11477@zzrvtc.edu.cn
+version: "0.3.0"
+doi: 10.5281/zenodo.25758010
+repository-code: "https://github.com/NaLi11477/PACEgame"
+url: "https://doi.org/10.5281/zenodo.25758010"
+license: MIT
+abstract: "A Python toolkit for studying entry dates and signalling in continuous time."
+keywords:
+  - game theory
+  - entry timing
+  - preannouncement
+  - comparative statics
+  - reproducibility
+  - research software

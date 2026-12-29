@@ -1,5 +1,7 @@
 # PACEgame 0.3.0
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25758010.svg)](https://doi.org/10.5281/zenodo.25758010)
+
 PACEgame is a Python toolkit for studying entry dates and signalling in continuous time. It derives payoffs from demand and allocation rules, solves decisions in the stated order, and reports which candidate outcomes can be compared.
 
 ## Install
@@ -43,5 +45,14 @@ The [reproduction guide](review/README.md) links figures and tables to inputs, s
 ## Versions
 
 For 0.3.0, use tag `V0.3.0` and its manual. Relative links follow the checkout being read. The files named `pacegame-0.2.11*` under `dist/`, the historical engineering records in `evidence/` and the earlier audit notes describe earlier builds. The [V0.2.11 tag](https://github.com/NaLi11477/PACEgame/tree/V0.2.11) and [original DOI](https://doi.org/10.5281/zenodo.23295744) identify the comparison baseline only.
+
+## Citation
+
+If you use PACEgame v0.3.0 in your research, please cite the software using the metadata in [CITATION.cff](CITATION.cff).
+
+Li, N. PACEgame (Version 0.3.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25758010
+
+- Version-specific DOI: [10.5281/zenodo.25758010](https://doi.org/10.5281/zenodo.25758010)
+- All versions: [10.5281/zenodo.23295743](https://doi.org/10.5281/zenodo.23295743)
 
 [MIT license](LICENSE) · [Report an issue](https://github.com/NaLi11477/PACEgame/issues)
