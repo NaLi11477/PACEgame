@@ -15,9 +15,16 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install build hatchling
       - run: python -m compileall -q examples pacegame
-      - run: python -m build --wheel --no-isolation
+      - run: python -m build --wheel --no-isolation --outdir wheelhouse
       - name: Install wheel and plotting extra
-        run: python -c "import glob,subprocess,sys; subprocess.check_call([sys.executable,'-m','pip','install',glob.glob('dist/*.whl')[0]+'[figures]'])"
+        run: python -c "import glob,subprocess,sys; wheel, = glob.glob('wheelhouse/pacegame-*.whl'); subprocess.check_call([sys.executable,'-m','pip','install',wheel+'[figures]'])"
+      - name: Verify supplied files on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sha256sum --quiet -c SHA256SUMS.txt
+          python review/check_results.py review/data
+      - name: Check search policies using the installed wheel
+        run: python -c "import pathlib,subprocess,sys,tempfile; tests = str(pathlib.Path('review').resolve()); subprocess.check_call([sys.executable,'-m','unittest','discover','-s',tests,'-p','test_*.py'],cwd=tempfile.mkdtemp())"
       - name: Test installed wheel outside checkout
         run: python -c "import subprocess,sys,tempfile; subprocess.check_call([sys.executable,'-m','pacegame.tests'],cwd=tempfile.mkdtemp())"
       - name: Validate installed release and all audit groups outside checkout
